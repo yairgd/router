@@ -1,0 +1,10 @@
+plugin rp-pppoe.so
+eth0
+
+user "YOUR_USERNAME"
+
+noauth
+defaultroute
+persist
+usepeerdns
+hide-password

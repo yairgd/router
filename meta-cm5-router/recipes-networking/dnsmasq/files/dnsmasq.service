@@ -1,0 +1,10 @@
+[Unit]
+Description=Dnsmasq DHCP Server
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/dnsmasq -k
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
