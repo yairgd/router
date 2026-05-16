@@ -9,8 +9,10 @@ DOCKER_IMAGE="${DOCKER_IMAGE:-yocto-xilinx-5.0.4}"
 DOCKER_WORKDIR="/home/yocto"
 
 YOCTO_BRANCH="${YOCTO_BRANCH:-scarthgap}"
-MACHINE_NAME="${MACHINE_NAME:-raspberrypi-cm5-io-board}"
-IMAGE_NAME="${IMAGE_NAME:-core-image-minimal}"
+MACHINE_NAME="${MACHINE_NAME:-cm5-adguard}"
+DISTRO_NAME="${DISTRO_NAME:-cm5-router}"
+
+IMAGE_NAME="${IMAGE_NAME:-cm5-adguard-image}"
 
 DOCKER_UID="${DOCKER_UID:-$(id -u)}"
 DOCKER_GID="${DOCKER_GID:-$(id -g)}"
@@ -82,35 +84,48 @@ make_init() {
 
     echo '==> Checkout branch: $YOCTO_BRANCH'
 
-    cd $DOCKER_WORKDIR/poky
+    cd '$DOCKER_WORKDIR/poky'
     git fetch --all
-    git checkout $YOCTO_BRANCH
+    git checkout '$YOCTO_BRANCH'
 
-    cd $DOCKER_WORKDIR/meta-raspberrypi
+    cd '$DOCKER_WORKDIR/meta-raspberrypi'
     git fetch --all
-    git checkout $YOCTO_BRANCH
+    git checkout '$YOCTO_BRANCH'
 
-    cd $DOCKER_WORKDIR/meta-openembedded
+    cd '$DOCKER_WORKDIR/meta-openembedded'
     git fetch --all
-    git checkout $YOCTO_BRANCH
+    git checkout '$YOCTO_BRANCH'
 
     echo '==> Init build dir'
 
-    cd $DOCKER_WORKDIR
-    source ./poky/oe-init-build-env 
+    cd '$DOCKER_WORKDIR'
+    source ./poky/oe-init-build-env
 
     echo '==> Add layers'
 
     bitbake-layers add-layer ../meta-raspberrypi || true
     bitbake-layers add-layer ../meta-openembedded/meta-oe || true
-    bitbake-layers add-layer ../meta-openembedded/meta-python || true    
+    bitbake-layers add-layer ../meta-openembedded/meta-python || true
     bitbake-layers add-layer ../meta-openembedded/meta-networking || true
+    bitbake-layers add-layer ../meta-openembedded/meta-python || true
+    bitbake-layers add-layer ../meta-cm5-router || true
+    
 
+    echo '==> Configure MACHINE and DISTRO'
 
-    echo '==> Configure MACHINE'
-
+    sed -i '/^DISTRO[[:space:]]*=/d' conf/local.conf
     sed -i '/^MACHINE[[:space:]]*=/d' conf/local.conf
-    echo 'MACHINE = \"${MACHINE_NAME}\"' >> conf/local.conf
+    sed -i '/^VIRTUAL-RUNTIME_init_manager/d' conf/local.conf
+    sed -i '/^DISTRO_FEATURES/d' conf/local.conf
+
+    {
+      echo ''
+      echo 'MACHINE = \"$MACHINE_NAME\"'
+      echo 'DISTRO = \"$DISTRO_NAME\"'
+    } >> conf/local.conf
+
+    echo '==> local.conf machine/distro:'
+    grep -E '^(MACHINE|DISTRO)[[:space:]]*=' conf/local.conf || true
 
     echo '==> Layers:'
     bitbake-layers show-layers
@@ -122,6 +137,7 @@ make_init() {
   "
 }
 
+
 make_yocto() {
   echo "==> Build Yocto image"
 
@@ -131,7 +147,7 @@ make_yocto() {
     cd '$DOCKER_WORKDIR/poky'
     source oe-init-build-env build
 
-    MACHINE="raspberrypi-cm5-io-board" bitbake '$IMAGE_NAME'
+    MACHINE="cm5-adguard" bitbake '$IMAGE_NAME'
   "
 }
 

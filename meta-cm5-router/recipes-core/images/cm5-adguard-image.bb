@@ -7,6 +7,7 @@ IMAGE_FEATURES = "ssh-server-openssh"
 IMAGE_FEATURES += "debug-tweaks"
 
 IMAGE_INSTALL += "\
+    fzf \
     e2fsprogs-resize2fs \
     ppp rp-pppoe libpcap \
     glibc \

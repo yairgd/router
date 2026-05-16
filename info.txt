@@ -1,0 +1,1 @@
+docker run    --privileged -v /dev/bus/usb:/dev/bus/usb --rm -it   -v /home/yair/rpi5/yocto:/home//yocto  -v /home/yair/.ssh:/home/yocto/.ssh  -v /opt:/opt  yocto-xilinx-5.0.4
